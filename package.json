@@ -1,0 +1,12 @@
+{
+  "name": "herdr-renamer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "herdr-app check mods/Renamer"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
