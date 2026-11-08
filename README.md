@@ -6,9 +6,14 @@ An invisible **Herdr desktop-app mod** that names local tabs from titles
 their agents already publish. Claude Code and Pi are the priority; OMP,
 Codex and OpenCode use the same title-only path.
 
-**Mod only. No layout is shipped, created, cloned, edited or switched.**
-The user places it in their own personal layout. There is no control pane,
-window, tab-bar replacement, background daemon or dependency installation.
+> **No layout included.** This package provides the invisible Renamer mod
+> only. Add it to your own Herdr layout using the floating block below;
+> copying the mod alone does not activate it. The screenshot layout is not
+> included.
+
+There is no control pane, window, tab-bar replacement, background daemon or
+dependency installation. Installation does not create, clone, edit or switch
+layouts.
 
 ## Use in your own layout
 
@@ -33,18 +38,38 @@ never changes layouts, settings, keys, running processes or the displayed
 window. Renamed folders need no internal path rewrite; use the chosen name
 in the layout block below. Do not change the shared ownership key.
 
-**Append this object to the root node's `floating` array** in the personal
-layout you maintain. If that root has no `floating` property, create the
-array. Keep any other floats already in it:
+### Activate with a root-level floating block
+
+Edit **your own** `layouts/<your-layout>.json` under your Herdr home
+(`HERDR_APP_HOME`, default `~/.config/herdr-app`). If you use a shipped
+layout, duplicate it in Herdr first; do not edit the shipped file.
+
+This is a **root-level JSON fragment, not a complete layout**. Merge it
+into your existing root object; do not replace your layout with it:
 
 ```json
 {
-  "id": "renamer",
-  "content": { "mod": "Renamer" },
-  "edge": "bottom",
-  "align": "end"
+  "floating": [
+    {
+      "id": "renamer",
+      "content": { "mod": "Renamer" },
+      "edge": "bottom",
+      "align": "end"
+    }
+  ]
 }
 ```
+
+- If the root already has a `floating` array, append only the inner block
+  to that array. Preserve its existing entries and all other root fields,
+  including `children`; do not add a second `floating` property.
+- If Renamer is already present in this layout, reuse that block instead
+  of adding another instance. Keep just one copy per window's layout.
+- If another node uses the id `renamer`, choose a unique id for this block.
+  If you installed under another folder name, change `content.mod` to that
+  exact name (for example, `RenamerLocal`).
+- Copying the runtime folder alone does not activate it: the layout with
+  this block must be the one you use. No layout is supplied by this package.
 
 The containing root/node must be visible at startup. Do **not** use
 `hidden: true` to make this float invisible: hidden slots do not start a
