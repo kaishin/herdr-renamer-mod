@@ -1,4 +1,6 @@
-# Herdr Renamer
+# Renamer
+
+![Renamer: turn agent titles into useful tab names](preview.png)
 
 An invisible **Herdr desktop-app mod** that names local tabs from titles
 their agents already publish. Claude Code and Pi are the priority; OMP,
@@ -10,10 +12,26 @@ window, tab-bar replacement, background daemon or dependency installation.
 
 ## Use in your own layout
 
-Copy only `mods/Renamer/` into your Herdr home's `mods/` directory
-(default: `~/.config/herdr-app/mods/Renamer/`). Do not overwrite a different
-mod or symlink the runtime folder. Generated `*.d.ts` and `jsconfig.json`
-are not needed in the distribution.
+The Git distribution contains a self-contained `mods/Renamer/`: `main.js`,
+`mod.json`, `controller.js` and `names.js`. Copy that folder into your Herdr
+home's `mods/` directory (default: `~/.config/herdr-app/mods/`). Leave the
+root recipe, preview, tests and tooling outside the app home. Generated
+`*.d.ts` and `jsconfig.json` from local checks are not runtime files.
+
+Do not overwrite a taken name or symlink. The optional Python 3 installer
+refuses collisions and installs only those four files:
+
+```sh
+python3 scripts/install.py
+# Alternate home or occupied name:
+python3 scripts/install.py --home /path/to/herdr-home --name RenamerLocal
+herdr-app check /path/to/herdr-home/mods/RenamerLocal
+```
+
+It honors `HERDR_APP_HOME`, records hashes in `.renamer-install.json`, and
+never changes layouts, settings, keys, running processes or the displayed
+window. Renamed folders need no internal path rewrite; use the chosen name
+in the layout block below. Do not change the shared ownership key.
 
 **Append this object to the root node's `floating` array** in the personal
 layout you maintain. If that root has no `floating` property, create the
@@ -97,7 +115,8 @@ An absolute never-overwrite guarantee requires API support in Herdr.
 
 ## Validate
 
-Requires Node 20+ and the installed `herdr-app`; no npm dependencies:
+Development checks require Node 20+, Python 3 (installer tests), and the
+installed `herdr-app`; no npm dependencies:
 
 ```sh
 npm test
@@ -111,10 +130,16 @@ manual names, queued/failed commands and two-copy convergence.
 `herdr-app check mods/Renamer --print-spec` shows the empty 0 × 0 root.
 This proves the native initial view loads, not long-running live behavior.
 
+Verified for this distribution on `herdr-app 0.1.13` / native shell 0.7.1:
+52 tests, the empty native initial render, and a native screenshot fixture.
+The fixture feeds synthetic titles through the real controller and displays
+its output with Herdr's shipped tab renderer; it never renames real tabs.
+It is not evidence of long-running live ownership behavior.
+
 The earlier window-based prototype named live Claude/Pi tabs successfully,
-but that UI has been removed. **Live verification of the invisible float
-waits for the user to add the block to their own layout.** No layout switch,
-restart, focus move or mouse/key automation is part of validation.
+but that UI has been removed. Fresh live activation/interaction testing of
+the invisible float is a separate user-owned step. No layout switch,
+restart or mouse/key automation is part of package validation.
 
 ## Sources read, not executed
 
@@ -133,3 +158,62 @@ New implementation informed by:
   formatters, and Herdr's empty-float renderer.
 
 No downloaded mod or legacy plugin was run, built, edited or installed.
+
+## Update and remove
+
+For an installation made with `scripts/install.py`, obtain the reviewed new
+source and run the same command with the same home/name. The installer checks
+all four installed file hashes before changing any runtime file. It refuses
+locally edited files, unknown folders and symlink targets; it does not adopt
+an older manual copy. Extra files are left alone. It is not a concurrent
+installer or a multi-file transaction; back up before an update.
+
+For a manual copy (including an existing installation without the ownership
+marker), back up that **specific mod folder**, compare all four files with
+the reviewed source, and resolve local changes yourself. Either replace
+only those reviewed files, or install to a new unused name and change only
+your own layout's `content.mod` when ready. Do not overwrite a different mod
+or delete the entire `mods/` directory. Run the native check after updating.
+
+To stop it, remove only its floating block from your personal layout. Then
+remove only the runtime folder you installed. Existing tab names stay as
+they are; Renamer does not undo names. Uninstall does not erase Herdr's
+shared ownership record. Do not delete `shared.json` (it belongs to all mods).
+
+## Dependencies and access
+
+| Scope | Requirements / access |
+| --- | --- |
+| Runtime | Herdr desktop with the installed guide's live-data, shared-state, timer and `tab.rename` APIs; checked on 0.1.13. No Node, Python, npm packages, CLI helpers, keys or API tokens required. |
+| Title source | A supported harness already publishing meaningful native terminal titles. Missing titles are not generated. |
+| Reads | Herdr-provided spaces/tabs, panes, terminal metadata and `renamer.titles.v1` shared state. No terminal contents, transcript files or prompts. |
+| Writes | Local `tab.rename` commands and that one shared state key. Herdr persists names/state. No direct filesystem writes or network requests. |
+| Never does | Runs programs, starts/kills agents or terminals, changes layouts/settings/keys, contacts models or renames remote tabs. |
+| Installer/tests | Python 3 for the optional installer; Node 20+ and `herdr-app` for checks. Installer writes only the selected runtime folder and ownership marker. |
+| Preview tooling only | Python 3 + Pillow (`python3 -m pip install Pillow` in a development venv), local SF Pro fonts or explicit font paths. Not needed by users of the mod. |
+
+Herdr mods are trusted code, not sandboxed extensions. These are this
+implementation's limits, not restrictions enforced by the app. Review
+source before installing any revision.
+
+## Preview source and reproduction
+
+See [`preview/README.md`](preview/README.md). The published source screenshot
+is [`preview/native-tabs.png`](preview/native-tabs.png); composition is
+[`preview/compose.py`](preview/compose.py). It shows real native tab widgets
+with synthetic data, not drawn UI or the obsolete control panel. Rebuild:
+
+```sh
+python3 preview/compose.py
+```
+
+## Distribution
+
+Source and updates: <https://github.com/kaishin/herdr-renamer-mod>.
+Licensed under the [MIT license](LICENSE).
+
+The package lives at repository root: `RECIPE.md`, `preview.png` and
+`mods/Renamer/`, with no `layouts/` or `keys.json` distribution.
+The public repository uses the `herdr-mod` topic for gallery discovery at
+<https://herdr.dev/mods/>. Herdr documents indexing within the hour;
+a topic does not guarantee immediate listing.
