@@ -15,7 +15,7 @@ The 2560 × 1280 distribution preview uses a left-to-right linear gradient from 
 - Follow useful native titles from Claude Code, Pi, OMP, Codex and OpenCode in **local spaces only**. Remove supported brands, activity glyphs and Pi folder suffixes; Title Case lower-case words while preserving mixed-case names/acronyms. Cap labels at 80 Unicode code points. Ignore empty, folder-only, program-only and status-only titles.
 - Working, blocked, done and idle do not change Renamer's appearance: it has none. Existing tab UI retains its own status rendering. Activity changes must not choose a different pane in a split.
 - Use the first supported agent pane in tab order, then stay with the owned terminal while it exists. Associate sources by exact terminal address, never matching folders or background agents without panes.
-- All initially named tabs are manual unless the persisted ownership record matches. Adopt unnamed tabs. An observed manual rename releases ownership; clearing the name opts back in. A manual name equal to the automatic name cannot be detected.
+- Useful native agent titles replace all local agent-tab names, including launcher-supplied and custom names. Herdr does not distinguish their origins. A manual tab rename is not an opt-out and must not change the selected split. Leave tabs with no supported agent or useful title unchanged.
 - Wait for a queued name to appear before confirming ownership. Do not resend uncertain requests automatically. Prune closed tabs and recheck live data before each rename.
 - No buttons, key bindings, hover actions, animations, polling, subprocesses or model calls. An accidental overlay launch closes itself without starting naming. One copy runs per window that shows a layout containing the mod, and stops when that layout copy closes.
 
@@ -47,8 +47,8 @@ If the folder is renamed, update `content.mod` accordingly. Keep the shared owne
 
 - Hidden nodes do not start mods. Use the empty render, not `hidden: true`. Do not use `mod.open` to activate Renamer.
 - Never overwrite a taken mod name, including shipped mods or symlinks. Installation must preserve layouts, settings, keys and unrelated files. No app/core restart is needed.
-- Herdr's queued rename API has no acknowledgment or atomic expected-name check. An already-queued rename can race a later manual edit. Do not promise absolute protection or infer success from sending a command.
-- A pending request can stay uncertain; recovery is to set a different manual name, let it be observed, then clear it. Separate windows can idempotently queue the same name.
+- Herdr's queued rename API has no acknowledgment or atomic expected-name check. Do not infer success from sending a command. Native agent titles take priority over manual tab edits.
+- A pending request can stay uncertain; change the tab name to trigger reconciliation again. Separate windows can idempotently queue the same name.
 - A harness must already publish a useful title. This mod cannot invent one from prompts, transcripts or cwd. Remote naming needs separate approval and is not implemented.
 - Native initial-render checks are not long-running interaction tests. The preview fixture uses synthetic in-memory data and does not rename live tabs. Do not recreate the removed control-panel prototype shown in older development screenshots.
 
@@ -58,4 +58,4 @@ If the folder is renamed, update `content.mod` accordingly. Keep the shared owne
 2. `herdr-app check mods/Renamer --print-spec` passes and prints an empty 0 × 0 root. Check every installed copy too; inspect `herdr-app status` for errors.
 3. A clean temporary home can receive just the four runtime files. Repeating the owned install preserves unrelated files; unknown folders, symlinks and local runtime edits are refused.
 4. `python3 preview/compose.py` reproduces the root `preview.png` from `preview/native-tabs.png` (Pillow and the documented fonts required). The image is 2560 × 1280, and the visible native names are synthetic and readable.
-5. If the user authorizes live activation, verify an unnamed local agent tab adopts and follows its title, a different manual name stops updates, and clearing it resumes. If activation would require editing their layout, stop and hand that step to them. Do not switch layouts, restart the app/core or automate mouse/keys to complete this check.
+5. If the user authorizes live activation, verify a local agent tab adopts and follows its title even when it starts with a launch name or is renamed manually. If activation would require editing their layout, stop and hand that step to them. Do not switch layouts, restart the app/core or automate mouse/keys to complete this check.

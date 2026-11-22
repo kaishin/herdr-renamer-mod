@@ -17,21 +17,20 @@ export function syncNames({ read, saved, save, rename }) {
       if (tab.named && tab.name === name) {
         owners[id] = { name, terminal: owner.terminal };
       } else if (tab.named !== from.named || (tab.named && tab.name !== from.name)) {
-        delete owners[id]; // An observed manual rename wins, even during a request.
+        // A changed tab name is not an opt-out. Keep the selected split.
+        owners[id] = { name: tab.name, terminal: owner.terminal };
       }
       // Unchanged origin: wait. Never automatically resend an uncertain command.
-    } else if (tab.named && tab.name !== owner.name) {
-      delete owners[id];
     }
   }
 
   const errors = [];
   for (const planned of tabRows(initial, owners)) {
-    if (!planned.following || owners[planned.id]?.pending
+    if (owners[planned.id]?.pending
         || !planned.candidate || planned.candidate === planned.name) continue;
-    // Another copy or a user can win before this command. Never use stale rows.
+    // Recheck the source before this command. Never use stale rows.
     const current = tabRows(read(), owners).find(row => row.id === planned.id);
-    if (!current?.following || current.terminal !== planned.terminal
+    if (!current || current.terminal !== planned.terminal
         || current.candidate !== planned.candidate) continue;
     try {
       rename(current.id, current.candidate);

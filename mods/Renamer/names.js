@@ -100,11 +100,11 @@ export function tabRows(snapshot, saved) {
     const owner = owners[tab.id];
     const source = sourceFor(agentSources(snapshot.panes, snapshot.terminals, tab.id), owner?.terminal);
     if (!source) return null;
-    const following = !tab.named || owner?.name === tab.name || owner?.pending?.name === tab.name;
+    // Herdr marks launcher names and user names alike. Native titles win.
     return {
       id: tab.id, space: space.name, name: tab.name, named: tab.named,
       terminal: source.terminal, harness: source.harness,
-      candidate: nativeName(source), following,
+      candidate: nativeName(source),
     };
   }).filter(Boolean));
 }

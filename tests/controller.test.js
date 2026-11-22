@@ -39,37 +39,20 @@ test("a native title names an unnamed tab once and follows future harness titles
   assert.equal(f.tab.name, "Review iOS Client");
 });
 
-test("manual rename releases ownership, even for an agent's generic default name", () => {
-  const f = fixture();
-  syncNames(f.api);
-  f.tab.name = "Pi";
-  f.pane.title = "π - a different task";
-  syncNames(f.api);
-  assert.equal(f.tab.name, "Pi");
-  assert.deepEqual(f.api.saved(), {});
-  assert.equal(f.writes.length, 1);
-});
-
-test("initially named tabs stay manual, even an agent's generic launch name", () => {
-  const f = fixture();
-  f.tab.name = "Claude Code";
-  f.tab.named = true;
-  syncNames(f.api);
-  f.pane.title = "π - new task";
-  syncNames(f.api);
-  assert.deepEqual(f.writes, []);
-  assert.equal(f.tab.name, "Claude Code");
-});
-
-test("clearing a manual name hands the tab back to automatic naming", () => {
-  const f = fixture();
-  f.tab.name = "My label";
-  f.tab.named = true;
-  syncNames(f.api);
-  f.tab.name = "1";
-  f.tab.named = false;
-  syncNames(f.api);
-  assert.equal(f.tab.name, "Fix API Client");
+test("agent titles replace launch names and custom names, then keep following", () => {
+  for (const name of ["Pi", "Claude Code", "My label"]) {
+    const f = fixture();
+    f.tab.name = name;
+    f.tab.named = true;
+    syncNames(f.api);
+    assert.equal(f.tab.name, "Fix API Client");
+    f.tab.name = "Another custom label";
+    syncNames(f.api);
+    assert.equal(f.tab.name, "Fix API Client");
+    f.pane.title = "π - new task";
+    syncNames(f.api);
+    assert.equal(f.tab.name, "New Task");
+  }
 });
 
 test("a late title can arrive after startup without claiming a placeholder", () => {
@@ -86,7 +69,7 @@ test("a late title can arrive after startup without claiming a placeholder", () 
   assert.equal(f.tab.name, "Add SSO");
 });
 
-test("a manual change after planning wins before the command is sent", () => {
+test("a custom name set after planning does not block the agent title", () => {
   const f = fixture();
   let reads = 0;
   f.api.read = () => {
@@ -94,8 +77,8 @@ test("a manual change after planning wins before the command is sent", () => {
     return f.snapshot;
   };
   syncNames(f.api);
-  assert.deepEqual(f.writes, []);
-  assert.equal(f.tab.name, "Human's name");
+  assert.deepEqual(f.writes, [["tab1", "Fix API Client"]]);
+  assert.equal(f.tab.name, "Fix API Client");
 });
 
 test("a terminal replaced after planning cannot donate another session's name", () => {
@@ -124,33 +107,18 @@ test("a delayed command stays pending until observed; it is never automatically 
   assert.deepEqual(f.api.saved(), { tab1: { name: "Fix API Client", terminal: "t1" } });
 });
 
-test("an observed manual name during a pending request releases ownership", () => {
+test("a changed name during a pending request follows the current agent title", () => {
   const f = fixture();
+  const apply = f.api.rename;
   f.api.rename = () => {};
   syncNames(f.api);
   f.tab.name = "Human's label";
   f.tab.named = true;
   f.pane.title = "π - another task";
-  syncNames(f.api);
-  assert.equal(f.tab.name, "Human's label");
-  assert.deepEqual(f.api.saved(), {});
-});
-
-test("setting a manual name then clearing it can rearm an unconfirmed request", () => {
-  const f = fixture();
-  const apply = f.api.rename;
-  f.api.rename = () => {};
-  syncNames(f.api);
-  f.tab.name = "Pause naming";
-  f.tab.named = true;
-  syncNames(f.api);
-  assert.deepEqual(f.api.saved(), {});
   f.api.rename = apply;
-  f.tab.name = "1";
-  f.tab.named = false;
   syncNames(f.api);
   syncNames(f.api);
-  assert.equal(f.tab.name, "Fix API Client");
+  assert.equal(f.tab.name, "Another Task");
   assert.equal(f.api.saved().tab1.pending, undefined);
 });
 
@@ -192,7 +160,7 @@ test("two copies sharing ownership do not resend a pending rename", () => {
   assert.deepEqual(f.api.saved(), { tab1: { name: "Fix API Client", terminal: "t1" } });
 });
 
-test("independent windows converge on the same title and preserve a later manual rename", () => {
+test("independent windows converge after a custom tab rename", () => {
   const f = fixture();
   const apply = f.api.rename;
   const requests = [];
@@ -215,17 +183,19 @@ test("independent windows converge on the same title and preserve a later manual
   f.pane.title = "π - another task";
   syncNames(f.api);
   syncNames(other);
-  assert.equal(requests.length, 2);
-  assert.equal(f.tab.name, "My manual name");
-  assert.deepEqual(f.api.saved(), {});
-  assert.deepEqual(otherOwners, {});
+  for (const request of requests.slice(2)) apply(...request);
+  syncNames(f.api);
+  syncNames(other);
+  assert.equal(f.tab.name, "Another Task");
+  assert.equal(f.api.saved().tab1.pending, undefined);
+  assert.equal(otherOwners.tab1.pending, undefined);
 });
 
-test("malformed persisted ownership cannot authorize overwriting a manual name", () => {
+test("malformed persisted ownership does not block automatic naming", () => {
   const f = fixture();
   f.tab.name = "Custom";
   f.tab.named = true;
   f.api.saved = () => ({ tab1: { name: "Custom" } });
   syncNames(f.api);
-  assert.deepEqual(f.writes, []);
+  assert.equal(f.tab.name, "Fix API Client");
 });

@@ -111,32 +111,28 @@ or first-prompt discovery. Any title generation by a harness or an already
 installed extension is that harness's existing behavior, not a new call
 from this mod.
 
-## Manual names and multiple copies
+## Automatic names and multiple copies
 
-An unnamed tab is eligible automatically. **All existing named tabs are
-manual unless Renamer previously set their current name**, even names like
-`Pi` and `Claude Code`.
-
-- Rename a managed tab yourself (for example, with F2) to stop future updates.
-- Clear a tab's name to opt it back into automatic naming.
-- A manual name identical to the current automatic name is not observable;
-  use a different name if you want to stop updates.
+Useful agent titles replace all local agent-tab names, including launch names
+such as `Pi` and `Claude Code` and custom names set with F2. Herdr's `named`
+flag does not distinguish a launcher-supplied name from a user-supplied name.
+A custom tab name is not an opt-out: Renamer replaces it on reconciliation.
+Tabs without a supported agent or useful title are left unchanged.
 
 Renamer persists the last applied name, exact terminal address and pending
 request in `shared("renamer.titles.v1")`. It waits for live confirmation
 before treating a request as applied, prunes closed tabs, and rechecks the
-current name before sending a command.
+current source before sending a command. Custom tab renames do not change
+which split supplies the title.
 
-Copies sharing ownership do not resend pending requests. Independent
-windows can queue the same target; applying that same name is idempotent.
-A later observed manual name releases ownership in both. There are no
-automatic retries of uncertain queued requests. For a stuck pending request,
-set a different manual name, allow it to be observed, then clear the name.
+Copies sharing state do not resend pending requests. Independent windows
+can queue the same target; applying that same name is idempotent. There are
+no automatic retries of unchanged uncertain requests. For a stuck pending
+request, change the tab name so Renamer can reconcile it again.
 
 **API limit:** `tab.rename` has no acknowledgment or atomic expected-name
-check. An already-queued command can still race a later manual rename.
-Identical manual/automatic names and pending targets are indistinguishable.
-An absolute never-overwrite guarantee requires API support in Herdr.
+check. Do not infer success from sending a command. Tab names follow the
+agent's native title, not manual tab edits.
 
 ## Validate
 

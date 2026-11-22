@@ -39,6 +39,7 @@ export default class Renamer extends View {
 
   render(cx) {
     if (this.overlay) return div().w(0).h(0);
+    // Native agent titles take priority over launch names and custom tab names.
     const owners = shared(OWNER_KEY);
     const data = snapshot();
     const rows = tabRows(data, owners);
